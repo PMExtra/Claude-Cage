@@ -3711,5 +3711,11 @@
   "设备已改名": "Dispositivo renombrado",
   "这台设备在 Tailscale 中的名称已从 {0} 改为 {1}。如果你在 Tailscale 管理后台手动改过名称，以管理后台为准。": "El nombre de este dispositivo en Tailscale cambió de {0} a {1}. Si lo cambiaste manualmente en la consola de administración de Tailscale, prevalece el nombre de la consola.",
   "新名称": "nuevo nombre",
-  "知道了": "Entendido"
+  "知道了": "Entendido",
+  "CIDR 路由": "Enrutamiento CIDR",
+  "客机 TCP 目标网段（IPv4 CIDR，留空停用）": "Subred de destino TCP del sistema invitado (CIDR IPv4, dejar en blanco para desactivar)",
+  "匹配网段的连接方式": "Modo de conexión para la subred coincidente",
+  "拦截": "Bloquear",
+  "直连（从宿主机发出）": "Conexión directa (desde el anfitrión)",
+  "代理（通过所选节点）": "Proxy (a través del nodo seleccionado)"
 }
