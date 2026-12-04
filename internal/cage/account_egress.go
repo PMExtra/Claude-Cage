@@ -360,7 +360,7 @@ func (n *nodeHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "denied", 403)
 		return
 	}
-	upstream, err := n.raw.DialContext(ctx, "tcp", dst.String())
+	upstream, err := n.raw.DialGuest(ctx, "tcp", dst.String())
 	if err != nil {
 		http.Error(w, "unavailable", 502)
 		return

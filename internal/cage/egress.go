@@ -24,7 +24,7 @@ import (
 	"golang.org/x/net/proxy"
 )
 
-// Egress has one upstream and no direct fallback. It lives in the hostagent,
+// Egress uses one upstream. Only an explicit guest CIDR rule selects direct routing. It lives in the hostagent,
 // outside the VM. The guest never receives the upstream credentials.
 type Egress struct {
 	upstream *url.URL
@@ -36,6 +36,8 @@ type Egress struct {
 	dnsPreferred     atomic.Int32
 	dnsPrimaryRetry  atomic.Int64
 	client           *http.Client
+	route            netip.Prefix
+	routeMode        string
 	public           netguard.Policy
 	connect          proxy.ContextDialer
 	splitClientHello bool
@@ -91,7 +93,10 @@ func NewEgress(c Config) (*Egress, error) {
 		return nil, err
 	}
 	u, _ := url.Parse(c.ProxyURL)
+	prefix, _ := c.routePrefix() // Validate checked the prefix and mode.
 	e := &Egress{
+		route:            prefix,
+		routeMode:        c.RouteMode,
 		upstream:         u,
 		dnsURLs:          c.DNSEndpoints(),
 		connect:          &net.Dialer{Timeout: 20 * time.Second, KeepAlive: 30 * time.Second},
@@ -110,7 +115,7 @@ func (e *Egress) wrapConn(conn net.Conn) net.Conn {
 
 func (e *Egress) Allows(network string, dst netip.AddrPort) bool {
 	// UDP and ICMP have no fallback. Guest DNS uses the dedicated DoH path.
-	return network == "tcp" && dst.Addr().Unmap().Is4() && e.public.Allows(network, dst)
+	return network == "tcp" && e.guestRoute(dst) != "block"
 }
 
 type bufferedConn struct {

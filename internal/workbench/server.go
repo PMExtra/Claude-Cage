@@ -957,6 +957,7 @@ func (s *Server) proposedWithOptions(w http.ResponseWriter, r *http.Request) (sa
 	s.mu.Unlock()
 	// Clients predating the DNS options keep the saved ones.
 	if current, err := loadConfig(s.configPath); err == nil {
+		input.RouteCIDR, input.RouteMode = current.RouteCIDR, current.RouteMode
 		input.DNSFallbackURLs = current.DNS.FallbackURLs()
 		input.DNSPublicFallback = current.DNS.PublicFallback
 		input.DNSBootstrapURLs = current.DNS.BootstrapURLs()

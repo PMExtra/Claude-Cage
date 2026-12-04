@@ -150,7 +150,9 @@ func (g *EgressGate) Status() GateStatus {
 	s := g.state
 	s.SupportsObservedClose = true
 	s.Epoch = g.epoch
-	s.PolicyVerified = g.raw.Allows("tcp", netip.MustParseAddrPort("1.1.1.1:443")) &&
+	probe := netip.MustParseAddrPort("1.1.1.1:443")
+	expectTCPAccess := !g.raw.route.Contains(probe.Addr()) || g.raw.routeMode == "proxy" || g.raw.routeMode == "direct"
+	s.PolicyVerified = g.raw.Allows("tcp", probe) == expectTCPAccess &&
 		!g.raw.Allows("udp", netip.MustParseAddrPort("1.1.1.1:3478")) &&
 		!g.raw.Allows("icmp", netip.MustParseAddrPort("1.1.1.1:1")) &&
 		!g.raw.Allows("tcp", netip.MustParseAddrPort("[2606:4700:4700::1111]:443")) &&
@@ -391,17 +393,21 @@ func (g *EgressGate) DialContext(ctx context.Context, network, addr string) (net
 	if !g.raw.Allows("tcp", dst) {
 		return nil, ErrGateClosed
 	}
-	return g.dialDNS(ctx, network, addr)
+	return g.guardedDial(ctx, network, addr, g.raw.DialGuest)
 }
 
 // Shared guarded dial; the resolver is the only caller allowed to supply names.
 func (g *EgressGate) dialDNS(ctx context.Context, network, addr string) (net.Conn, error) {
+	return g.guardedDial(ctx, network, addr, g.raw.DialContext)
+}
+
+func (g *EgressGate) guardedDial(ctx context.Context, network, addr string, dial func(context.Context, string, string) (net.Conn, error)) (net.Conn, error) {
 	ctx, done, epoch, err := g.operation(ctx, false)
 	if err != nil {
 		return nil, err
 	}
 	defer done()
-	c, err := g.raw.DialContext(ctx, network, addr)
+	c, err := dial(ctx, network, addr)
 	if err != nil {
 		return nil, err
 	}

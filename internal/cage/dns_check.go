@@ -229,7 +229,7 @@ func (e *Egress) checkOneDNSEndpoint(ctx context.Context, client *http.Client, e
 			continue
 		}
 		ip = ip.Unmap()
-		if !e.Allows("tcp", netip.AddrPortFrom(ip, 443)) {
+		if !ip.Is4() || !e.public.Allows("tcp", netip.AddrPortFrom(ip, 443)) {
 			continue
 		}
 		text := ip.String()

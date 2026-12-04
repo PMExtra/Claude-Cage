@@ -1,0 +1,40 @@
+.cidr-input {
+  display: block;
+  position: relative;
+  min-width: 0;
+}
+
+.cidr-input input,
+.cidr-input .cidr-input-hint {
+  box-sizing: border-box;
+  font: inherit;
+  letter-spacing: inherit;
+  padding-inline: 10px;
+  border-inline-width: 1px;
+}
+
+.cidr-input input {
+  width: 100%;
+}
+
+.cidr-input .cidr-input-hint {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  border-inline-style: solid;
+  border-inline-color: transparent;
+  pointer-events: none;
+  overflow: hidden;
+  white-space: pre;
+}
+
+.cidr-input-measure {
+  visibility: hidden;
+}
+
+.cidr-input-suffix {
+  color: GrayText;
+  cursor: text;
+  pointer-events: auto;
+}

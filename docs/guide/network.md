@@ -10,6 +10,12 @@ keywords: Clash Mihomo YAML VLESS REALITY ML-KEM SOCKS5 SSH 私钥 住宅 IP DNS
   <figcaption>添加订阅链接与首次主机下载选项。截图版本：0.1.6-alpha-preview（开发构建） · macOS 原生应用 · 2026-11-07。<a href="../../www/public/docs/screenshots/proxy-subscription.jpg" target="_blank" rel="noopener">查看原图（2560 × 1764） ↗</a></figcaption>
 </figure>
 
+## 客机 CIDR 路由
+
+在「设置 → 网络与代理 → CIDR 路由」输入一个 IPv4 网段并保存，例如 `192.168.20.0/24`。单个 IPv4 地址可省略 `/32`。拦截（默认）会拒绝匹配网段的客机 TCP 连接；直连使用宿主机路由；代理将目标 IP 和端口交给所选节点，节点需要能够访问该网段。清空网段即可恢复默认策略。
+
+规则只处理通过客机出口的 IPv4 TCP 流量。未匹配的公网连接继续使用代理，未匹配的私网连接继续拦截。宿主机自身地址和保留地址仍受保护。暂停联网会同时阻止直连和代理连接。验证时使用实际 TCP 服务，ping 使用 ICMP。
+
 ## 从本机代理软件导入
 
 首次安装的代理页，以及本机“设置 → 网络与代理”，会自动查找当前用户配置目录里的 Clash Verge Rev、Clash Neo、Clash Party（原 Mihomo Party）、Clash Nyanpasu、Clash Verge、Clash/ClashX、Mihomo、FlClash、SS/SSR 配置，Windows 上的 Clash Mi（`%APPDATA%\clashmi\clashmi`），以及 macOS 上的 ClashX Meta（`~/.config/clash.meta`）与 Surge 配置。找到后会显示软件名称、配置名称和可导入节点数。点击“导入此配置”，再在下方选出口、点击“应用代理”。无需启动原软件，也无需填写它的本地端口。

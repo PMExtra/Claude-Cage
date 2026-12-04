@@ -21,6 +21,8 @@ import (
 const ConfigEnv = "CLAUDE_CAGE_CONFIG"
 
 type Config struct {
+	RouteCIDR string `json:"route_cidr,omitempty"`
+	RouteMode string `json:"route_mode,omitempty"`
 	GuestProfile    *guestprofile.Profile `json:"-"`
 	ProxyURL        string                `json:"proxy_url"`
 	ProxyRevision   string                `json:"proxy_revision,omitempty"`
@@ -80,6 +82,9 @@ func loadTLSClientHelloSplit(dir string) bool {
 }
 
 func (c Config) Validate() error {
+	if _, err := c.routePrefix(); err != nil {
+		return err
+	}
 	u, err := url.Parse(c.ProxyURL)
 	if err != nil || u == nil {
 		return errors.New("invalid proxy URL")

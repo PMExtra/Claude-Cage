@@ -1,3 +1,4 @@
+import { CidrInput } from "./cidr_input";
 import { DNSPreset, SettingsDNSCheck } from "./dns-preset";
 import { MobilePairSettings } from "./mobile-pair-settings";
 import { ArchivedSessions } from "./cli-sessions";
@@ -144,6 +145,8 @@ export function SettingsPanel({
       exit_policy: canonicalExitPolicy(current.exit_policy),
     });
   const environmentChanged = [
+    "route_cidr",
+    "route_mode",
     "dns_url",
     "dns_fallback_urls",
     "dns_public_fallback",
@@ -436,6 +439,29 @@ export function SettingsPanel({
                     showProbe={false}
                   />
                 </section>
+                <details className="settings-disclosure-card">
+                  <summary>
+                    <SlidersHorizontal size={15} />
+                    <span>{tr("CIDR 路由")}</span>
+                    <small>{draft.route_cidr}</small>
+                    <ChevronDown size={15} className="settings-disclosure-chevron" />
+                  </summary>
+                  <div className="settings-disclosure-body">
+                    <label>
+                      {tr("客机 TCP 目标网段（IPv4 CIDR，留空停用）")}
+                      <CidrInput value={draft.route_cidr ?? ""}
+                        onChange={(value) => update("route_cidr", value)} />
+                    </label>
+                    <label>
+                      {tr("匹配网段的连接方式")}
+                      <select value={draft.route_mode || "block"} onChange={(e) => update("route_mode", e.target.value)}>
+                        <option value="block">{tr("拦截")}</option>
+                        <option value="direct">{tr("直连（从宿主机发出）")}</option>
+                        <option value="proxy">{tr("代理（通过所选节点）")}</option>
+                      </select>
+                    </label>
+                  </div>
+                </details>
                 <details className="settings-disclosure-card">
                   <summary>
                     <SlidersHorizontal size={15} />
