@@ -211,7 +211,7 @@ func TestKeyboardPreferenceDoesNotRestartOrChangeNetwork(t *testing.T) {
 		t.Fatal(e)
 	}
 	after, _ := cage.Load(s.configPath)
-	if after != old || !s.ready {
+	if !after.Equal(old) || !s.ready {
 		t.Fatal("keyboard-only save changed runtime")
 	}
 	b, _ := os.ReadFile(filepath.Join(s.profile, "workbench.json"))
@@ -264,7 +264,7 @@ func TestDisplayPreferenceAppliesAtNextLaunch(t *testing.T) {
 	r := httptest.NewRequest("POST", "/api/settings", strings.NewReader(string(body)))
 	r.Header.Set("Content-Type", "application/json")
 	next, ok := s.proposed(httptest.NewRecorder(), r)
-	if !ok || !next.Preferences.BalancedDisplay || next.Config != cfg {
+	if !ok || !next.Preferences.BalancedDisplay || !next.Config.Equal(cfg) {
 		t.Fatal("legacy settings save changed the display preference or network configuration")
 	}
 }
@@ -305,7 +305,7 @@ func TestRestoreCannotReplaceManagedEndpoint(t *testing.T) {
 		t.Fatal(e)
 	}
 	after, _ := loadConfig(s.configPath)
-	if after != old || !s.ready {
+	if !after.Equal(old) || !s.ready {
 		t.Fatal("restore changed the managed endpoint or interrupted the environment")
 	}
 }

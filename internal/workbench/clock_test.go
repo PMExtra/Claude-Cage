@@ -27,7 +27,7 @@ func TestClockPreferencePersistsWithoutChangingRuntime(t *testing.T) {
 		t.Fatal(err)
 	}
 	after, err := cage.Load(s.configPath)
-	if err != nil || after != cfg || !s.ready {
+	if err != nil || !after.Equal(cfg) || !s.ready {
 		t.Fatalf("clock-only save changed runtime: %v", err)
 	}
 	b, err := os.ReadFile(filepath.Join(s.profile, "workbench.json"))

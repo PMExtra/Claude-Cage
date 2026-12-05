@@ -3717,5 +3717,6 @@
   "匹配网段的连接方式": "Modo de conexión para la subred coincidente",
   "拦截": "Bloquear",
   "直连（从宿主机发出）": "Conexión directa (desde el anfitrión)",
-  "代理（通过所选节点）": "Proxy (a través del nodo seleccionado)"
+  "代理（通过所选节点）": "Proxy (a través del nodo seleccionado)",
+  "重复的 CIDR：{0}": "CIDR duplicado: {0}"
 }

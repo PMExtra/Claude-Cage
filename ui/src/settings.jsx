@@ -145,8 +145,7 @@ export function SettingsPanel({
       exit_policy: canonicalExitPolicy(current.exit_policy),
     });
   const environmentChanged = [
-    "route_cidr",
-    "route_mode",
+    "route_rules",
     "dns_url",
     "dns_fallback_urls",
     "dns_public_fallback",
@@ -168,6 +167,17 @@ export function SettingsPanel({
   const busy =
     Boolean(status.job?.running) || Boolean(status.storage_recovery?.required) || probing || submitting || Boolean(jobId);
   // Project folders of the other guest systems are always read directly.
+  const routeRules = draft.route_rules ?? [];
+  const activeRoutes = routeRules.filter((rule) => rule.cidr.trim());
+  const seenRoutes = new Set();
+  const duplicateRoute = activeRoutes.find(({ cidr }) => {
+    const prefix = cidr.trim().replace(/\/32$/, "");
+    if (seenRoutes.has(prefix)) return true;
+    seenRoutes.add(prefix);
+    return false;
+  });
+  const updateRule = (index, fields) => update("route_rules",
+    routeRules.map((rule, i) => i === index ? { ...rule, ...fields } : rule));
   const update = (key, value) => {
     setDraft((p) => ({ ...p, [key]: value }));
     if (["dns_url", "dns_fallback_urls", "dns_public_fallback"].includes(key)) setProbe(null);
@@ -208,7 +218,7 @@ export function SettingsPanel({
     setProbeFailed(false);
     setError("");
     try {
-      const result = await api("/settings/probe", draft);
+      const result = await api("/settings/probe", { ...draft, route_rules: activeRoutes });
       setProbe(result);
       if (draft.auto_timezone)
         setDraft((previous) => ({ ...previous, timezone: result.timezone }));
@@ -227,6 +237,10 @@ export function SettingsPanel({
   };
   const save = async ({ saveStaticDraft = false } = {}) => {
     if (busy) return;
+    if (duplicateRoute) {
+      setError(tr("重复的 CIDR：{0}", duplicateRoute.cidr));
+      return;
+    }
     if (saveStaticDraft) {
       if (
         !(await onConfirm({
@@ -250,7 +264,7 @@ export function SettingsPanel({
     setStaticDraftOffer(false);
     setSubmitting(true);
     try {
-      const payload = { ...draft };
+      const payload = { ...draft, route_rules: activeRoutes };
       delete payload.browser_home_url;
       if (saveStaticDraft) payload.save_static_draft = true;
       const result = await api("/settings", payload);
@@ -443,23 +457,32 @@ export function SettingsPanel({
                   <summary>
                     <SlidersHorizontal size={15} />
                     <span>{tr("CIDR 路由")}</span>
-                    <small>{draft.route_cidr}</small>
+                    <small>{activeRoutes.length}</small>
                     <ChevronDown size={15} className="settings-disclosure-chevron" />
                   </summary>
                   <div className="settings-disclosure-body">
-                    <label>
-                      {tr("客机 TCP 目标网段（IPv4 CIDR，留空停用）")}
-                      <CidrInput value={draft.route_cidr ?? ""}
-                        onChange={(value) => update("route_cidr", value)} />
-                    </label>
-                    <label>
-                      {tr("匹配网段的连接方式")}
-                      <select value={draft.route_mode || "block"} onChange={(e) => update("route_mode", e.target.value)}>
-                        <option value="block">{tr("拦截")}</option>
-                        <option value="direct">{tr("直连（从宿主机发出）")}</option>
-                        <option value="proxy">{tr("代理（通过所选节点）")}</option>
-                      </select>
-                    </label>
+                    {routeRules.map((rule, index) => (
+                      <div className="cidr-rule-row" key={index}>
+                        <label>
+                          {tr("客机 TCP 目标网段（IPv4 CIDR，留空停用）")}
+                          <CidrInput value={rule.cidr} onChange={(cidr) => updateRule(index, { cidr })} />
+                        </label>
+                        <label>
+                          {tr("匹配网段的连接方式")}
+                          <InlineSelect value={rule.mode || "block"} disabled={busy}
+                            onValueChange={(mode) => updateRule(index, { mode })}>
+                            <option value="block">{tr("拦截")}</option>
+                            <option value="direct">{tr("直连（从宿主机发出）")}</option>
+                            <option value="proxy">{tr("代理（通过所选节点）")}</option>
+                          </InlineSelect>
+                        </label>
+                        <button type="button" onClick={() => update("route_rules",
+                          routeRules.filter((_, i) => i !== index))}>{tr("删除")}</button>
+                      </div>
+                    ))}
+                    {duplicateRoute && <span role="alert">{tr("重复的 CIDR：{0}", duplicateRoute.cidr)}</span>}
+                    <button type="button" onClick={() => update("route_rules",
+                      [...routeRules, { cidr: "", mode: "block" }])}>{tr("添加")}</button>
                   </div>
                 </details>
                 <details className="settings-disclosure-card">

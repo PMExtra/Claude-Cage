@@ -23,7 +23,7 @@ func TestGuestCIDRRouting(t *testing.T) {
 		{"", ""}, {"block", ""}, {"direct", target}, {"proxy", "127.0.0.1:17896"},
 	} {
 		cfg := DefaultConfig()
-		cfg.RouteCIDR, cfg.RouteMode = "192.168.231.0/24", tc.mode
+		cfg.RouteRules = []RouteRule{{CIDR: "192.168.231.0/24", Mode: tc.mode}}
 		e, err := NewEgress(cfg)
 		if err != nil {
 			t.Fatal(err)
@@ -44,10 +44,32 @@ func TestGuestCIDRRouting(t *testing.T) {
 }
 
 func TestGuestRouteImplicitHostPrefix(t *testing.T) {
-	cfg := DefaultConfig()
-	cfg.RouteCIDR = "192.168.20.7"
-	got, err := cfg.routePrefix()
+	got, err := routePrefix("192.168.20.7")
 	if err != nil || got != netip.MustParsePrefix("192.168.20.7/32") {
 		t.Fatalf("implicit host prefix: got %v, %v", got, err)
+	}
+}
+
+func TestGuestRouteLongestPrefixAndDuplicates(t *testing.T) {
+	cfg := DefaultConfig()
+	cfg.RouteRules = []RouteRule{
+		{CIDR: "10.0.0.0/8", Mode: "direct"},
+		{CIDR: "10.1.2.3", Mode: "block"},
+		{CIDR: "10.1.0.0/16", Mode: "proxy"},
+	}
+	e, err := NewEgress(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for ip, want := range map[string]string{
+		"10.1.2.3": "block", "10.1.1.1": "proxy", "10.2.3.4": "direct", "192.168.0.1": "",
+	} {
+		if got := e.matchingMode(netip.MustParseAddr(ip)); got != want {
+			t.Errorf("route for %s = %q, want %q", ip, got, want)
+		}
+	}
+	cfg.RouteRules = append(cfg.RouteRules, RouteRule{CIDR: "10.1.2.3/32", Mode: "direct"})
+	if cfg.Validate() == nil {
+		t.Fatal("accepted duplicate host prefix with conflicting mode")
 	}
 }

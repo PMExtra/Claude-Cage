@@ -15,7 +15,7 @@ func TestAutomaticRegionSettingsPreserveManualOverrides(t *testing.T) {
 	cfg := cage.DefaultConfig()
 	loc := Location{CountryCode: "JP", Timezone: "Asia/Tokyo"}
 	manual := autoRegionSettings(cfg, Preferences{}, loc)
-	if manual != cfg {
+	if !manual.Equal(cfg) {
 		t.Fatal("location changed manually selected settings")
 	}
 	tzOnly := autoRegionSettings(cfg, Preferences{AutoTimezone: true}, loc)
@@ -27,7 +27,7 @@ func TestAutomaticRegionSettingsPreserveManualOverrides(t *testing.T) {
 		t.Fatal("language option did not preserve independent timezone")
 	}
 	unknown := autoRegionSettings(cfg, Preferences{AutoLanguage: true}, Location{CountryCode: "ZZ"})
-	if unknown != cfg {
+	if !unknown.Equal(cfg) {
 		t.Fatal("unknown region invented a language setting")
 	}
 }

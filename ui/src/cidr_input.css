@@ -38,3 +38,15 @@
   cursor: text;
   pointer-events: auto;
 }
+
+.cidr-rule-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px;
+}
+
+.cidr-rule-row > label {
+  flex: 1 1 12rem;
+  min-width: 0;
+}

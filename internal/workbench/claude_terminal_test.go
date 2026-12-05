@@ -80,7 +80,7 @@ func TestClaudeTerminalPreferenceValidationAndPersistence(t *testing.T) {
 		t.Fatalf("command not saved: %v", err)
 	}
 	after, _ := cage.Load(s.configPath)
-	if after != cfg {
+	if !after.Equal(cfg) {
 		t.Fatal("terminal preference modified environment configuration")
 	}
 	for _, bad := range []string{"claude\nexit", "claude\r", "claude\x00", strings.Repeat("x", 4097)} {

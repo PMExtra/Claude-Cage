@@ -3717,5 +3717,6 @@
   "匹配网段的连接方式": "Mode de connexion pour le sous-réseau correspondant",
   "拦截": "Bloquer",
   "直连（从宿主机发出）": "Connexion directe (depuis l’hôte)",
-  "代理（通过所选节点）": "Proxy (via le nœud sélectionné)"
+  "代理（通过所选节点）": "Proxy (via le nœud sélectionné)",
+  "重复的 CIDR：{0}": "CIDR en double: {0}"
 }

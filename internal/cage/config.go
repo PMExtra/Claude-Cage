@@ -10,6 +10,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"reflect"
 	"regexp"
 	"strconv"
 	"time"
@@ -21,8 +22,7 @@ import (
 const ConfigEnv = "CLAUDE_CAGE_CONFIG"
 
 type Config struct {
-	RouteCIDR string `json:"route_cidr,omitempty"`
-	RouteMode string `json:"route_mode,omitempty"`
+	RouteRules      []RouteRule           `json:"route_rules,omitempty"`
 	GuestProfile    *guestprofile.Profile `json:"-"`
 	ProxyURL        string                `json:"proxy_url"`
 	ProxyRevision   string                `json:"proxy_revision,omitempty"`
@@ -36,6 +36,10 @@ type Config struct {
 	// TLSClientHelloSplit is loaded from workbench.json beside this file so
 	// older versions with DisallowUnknownFields on config.json stay compatible.
 	TLSClientHelloSplit bool `json:"-"`
+}
+
+func (c Config) Equal(other Config) bool {
+	return reflect.DeepEqual(c, other)
 }
 
 func DefaultConfig() Config {
@@ -82,9 +86,14 @@ func loadTLSClientHelloSplit(dir string) bool {
 }
 
 func (c Config) Validate() error {
-	if _, err := c.routePrefix(); err != nil {
+	if err := c.validateBase(); err != nil {
 		return err
 	}
+	_, err := c.compileRoutes()
+	return err
+}
+
+func (c Config) validateBase() error {
 	u, err := url.Parse(c.ProxyURL)
 	if err != nil || u == nil {
 		return errors.New("invalid proxy URL")

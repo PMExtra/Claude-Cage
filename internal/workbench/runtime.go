@@ -584,7 +584,7 @@ func (s *Server) startEnvironmentDisk(syncTimezone, rebuild bool) error {
 		if within == cage.CheckPassed {
 			updated = autoRegionSettings(cfg, preferences, loc)
 		}
-		if updated != cfg {
+		if !updated.Equal(cfg) {
 			// Changing a live hostagent's profile is forbidden. Stop before replacing it.
 			s.setMessage("正在应用出口所在地的时区与语言建议…")
 			if err = s.stopEnvironment(); err != nil {
@@ -754,7 +754,7 @@ func (s *Server) applyWithOptions(v savedProfile, validate, saveStaticDraft bool
 	}
 	wasReady := vmAlive(s.profile, s.environmentDir())
 	s.mu.Unlock()
-	changed := old != v.Config || oldPrefs.AutoTimezone != v.Preferences.AutoTimezone || oldPrefs.AutoLanguage != v.Preferences.AutoLanguage
+	changed := !old.Equal(v.Config) || oldPrefs.AutoTimezone != v.Preferences.AutoTimezone || oldPrefs.AutoLanguage != v.Preferences.AutoLanguage
 	var pendingStaticDraftErr error
 	if changed && validate && old.RequireManagedProxy(s.profile) == nil {
 		s.setMessage("正在验证新出口，现有环境保持运行…")

@@ -957,7 +957,7 @@ func (s *Server) proposedWithOptions(w http.ResponseWriter, r *http.Request) (sa
 	s.mu.Unlock()
 	// Clients predating the DNS options keep the saved ones.
 	if current, err := loadConfig(s.configPath); err == nil {
-		input.RouteCIDR, input.RouteMode = current.RouteCIDR, current.RouteMode
+		input.RouteRules = current.RouteRules
 		input.DNSFallbackURLs = current.DNS.FallbackURLs()
 		input.DNSPublicFallback = current.DNS.PublicFallback
 		input.DNSBootstrapURLs = current.DNS.BootstrapURLs()
@@ -1067,7 +1067,7 @@ func (s *Server) saveSettings(w http.ResponseWriter, r *http.Request) {
 	s.mu.Lock()
 	previous := s.preferences
 	s.mu.Unlock()
-	if err == nil && old == v.Config && previous.AutoTimezone == v.Preferences.AutoTimezone && previous.AutoLanguage == v.Preferences.AutoLanguage && previous.Workspace != v.Preferences.Workspace {
+	if err == nil && old.Equal(v.Config) && previous.AutoTimezone == v.Preferences.AutoTimezone && previous.AutoLanguage == v.Preferences.AutoLanguage && previous.Workspace != v.Preferences.Workspace {
 		kind = "project"
 	}
 	s.launchRequest(w, r, kind, func() error {

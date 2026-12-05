@@ -192,7 +192,7 @@ func TestAgentSettingsPatchPreservesOmittedFields(t *testing.T) {
 		t.Fatalf("preferences lost: %+v", s.preferences)
 	}
 	after, _ := cage.Load(s.configPath)
-	if before != after {
+	if !before.Equal(after) {
 		t.Fatal("unrelated network config changed")
 	}
 	_, err = AgentCall(t.Context(), s.configPath, "settings.patch", json.RawMessage(`{"patch":{"browser_home_url":"https://example.org/","keyboard":"native"}}`))

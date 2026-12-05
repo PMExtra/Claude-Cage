@@ -20,6 +20,7 @@ import (
 	"github.com/Lee-xeo/Claude-Cage/internal/diagnostics"
 	"github.com/Lee-xeo/Claude-Cage/internal/netguard"
 	"github.com/Lee-xeo/Claude-Cage/internal/usererror"
+	"github.com/gaissmai/bart"
 	"github.com/miekg/dns"
 	"golang.org/x/net/proxy"
 )
@@ -36,8 +37,7 @@ type Egress struct {
 	dnsPreferred     atomic.Int32
 	dnsPrimaryRetry  atomic.Int64
 	client           *http.Client
-	route            netip.Prefix
-	routeMode        string
+	routes           *bart.Table[string]
 	public           netguard.Policy
 	connect          proxy.ContextDialer
 	splitClientHello bool
@@ -89,14 +89,16 @@ func (e *Egress) dnsAnswered(index int) {
 }
 
 func NewEgress(c Config) (*Egress, error) {
-	if err := c.Validate(); err != nil {
+	if err := c.validateBase(); err != nil {
 		return nil, err
 	}
 	u, _ := url.Parse(c.ProxyURL)
-	prefix, _ := c.routePrefix() // Validate checked the prefix and mode.
+	routes, err := c.compileRoutes()
+	if err != nil {
+		return nil, err
+	}
 	e := &Egress{
-		route:            prefix,
-		routeMode:        c.RouteMode,
+		routes:           routes,
 		upstream:         u,
 		dnsURLs:          c.DNSEndpoints(),
 		connect:          &net.Dialer{Timeout: 20 * time.Second, KeepAlive: 30 * time.Second},

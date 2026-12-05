@@ -151,7 +151,7 @@ func (g *EgressGate) Status() GateStatus {
 	s.SupportsObservedClose = true
 	s.Epoch = g.epoch
 	probe := netip.MustParseAddrPort("1.1.1.1:443")
-	expectTCPAccess := !g.raw.route.Contains(probe.Addr()) || g.raw.routeMode == "proxy" || g.raw.routeMode == "direct"
+	expectTCPAccess := g.raw.matchingMode(probe.Addr()) != "block"
 	s.PolicyVerified = g.raw.Allows("tcp", probe) == expectTCPAccess &&
 		!g.raw.Allows("udp", netip.MustParseAddrPort("1.1.1.1:3478")) &&
 		!g.raw.Allows("icmp", netip.MustParseAddrPort("1.1.1.1:1")) &&

@@ -3717,5 +3717,6 @@
   "匹配网段的连接方式": "Habka xiriirka ee shabakad-hoosaadka ku beegan",
   "拦截": "Xannib",
   "直连（从宿主机发出）": "Xiriir toos ah (laga bilaabo martigeliyaha)",
-  "代理（通过所选节点）": "Wakiil (iyada oo la marayo barta la doortay)"
+  "代理（通过所选节点）": "Wakiil (iyada oo la marayo barta la doortay)",
+  "重复的 CIDR：{0}": "CIDR soo noqnoqday: {0}"
 }
